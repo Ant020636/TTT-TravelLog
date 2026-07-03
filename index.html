@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>TTT Travel Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F4F3; --surface:#FFFFFF; --ink:#16262E; --ink2:#5B6B72;
+  --line:#E1E6E5; --primary:#0E5B66; --primary-soft:#E3F0F1;
+  --panel:#101B20; --panel-digit:#F4FBF8;
+  --green:#1E8A5A; --green-bg:#E6F4EC;
+  --amber:#B97A16; --amber-bg:#FBF0DA;
+  --red:#C13A28; --red-bg:#FAE7E3;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'IBM Plex Sans Thai',sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+.app{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:110px}
+.hide{display:none!important}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+
+/* ── Login ── */
+.login{max-width:360px;margin:0 auto;padding:60px 22px}
+.login .logo{text-align:center;margin-bottom:28px}
+.login .logo h1{font-size:22px;font-weight:700;color:var(--panel)}
+.login .logo h1 span{color:var(--primary)}
+.login .logo p{font-size:12.5px;color:var(--ink2)}
+.login label{font-size:13px;color:var(--ink2);display:block;margin:14px 0 5px}
+.login select,.login input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.login input{font-family:'IBM Plex Mono',monospace;letter-spacing:6px;text-align:center;font-size:18px}
+.b-login{width:100%;margin-top:22px;border:none;background:var(--primary);color:#fff;font:inherit;font-size:15.5px;font-weight:700;padding:14px;border-radius:13px}
+.b-login:disabled{background:#AEC3C6}
+.loginerr{margin-top:12px;text-align:center;font-size:13px;color:var(--red);min-height:20px}
+
+/* ── Header ── */
+header{background:var(--panel);color:#fff;padding:18px 18px 14px;border-radius:0 0 22px 22px}
+.brand{display:flex;justify-content:space-between;align-items:center}
+.brand h1{font-size:16px;font-weight:700}
+.brand h1 span{color:#7CC7B4;font-weight:500}
+.userchip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);padding:5px 11px 5px 6px;border-radius:99px;font-size:13px;cursor:pointer}
+.avatar{width:24px;height:24px;border-radius:50%;background:#0E5B66;display:grid;place-items:center;font-size:11px;font-weight:700}
+.privnote{margin-top:10px;font-size:12px;color:#9FB3AE;display:flex;align-items:center;gap:6px}
+
+.odo{margin:12px 0 4px;background:linear-gradient(180deg,#15242B,#0D171C);border-radius:16px;padding:14px 16px;border:1px solid #23343B}
+.odo-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.odo-cell{flex:1}
+.odo-label{font-size:11px;color:#8FA6A0;letter-spacing:.6px;display:flex;align-items:center;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.odo-digits{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:var(--panel-digit);letter-spacing:2px}
+.odo-digits input{font:inherit;color:inherit;letter-spacing:inherit;background:transparent;border:none;border-bottom:2px solid #2E4750;width:100%;outline:none;padding:0 0 2px;caret-color:#7CC7B4}
+.odo-digits input:focus{border-color:#7CC7B4}
+.odo-lock{color:#6BB9A4;font-size:10.5px;background:rgba(124,199,180,.12);padding:2px 7px;border-radius:99px}
+.odo-arrow{color:#3E5860;font-size:18px;padding-top:14px}
+.odo-km{margin-top:10px;padding-top:10px;border-top:1px dashed #2A3E46;display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#8FA6A0}
+.odo-km b{font-family:'IBM Plex Mono',monospace;font-size:19px;color:#fff;font-weight:600}
+
+main{padding:0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-top:12px}
+.card h2{font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:none;background:transparent;padding:8px 4px;border-radius:8px;font:inherit;font-size:13.5px;color:var(--ink2);font-weight:500}
+.seg button.on{background:var(--surface);color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(20,40,45,.12)}
+.daterow{display:flex;gap:8px;align-items:center}
+.daterow input[type=date]{flex:1;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0}
+.notebar{display:none;margin-top:8px;font-size:12.5px;padding:8px 11px;border-radius:9px}
+.notebar.warn{display:block;color:var(--amber);background:var(--amber-bg)}
+.notebar.ret{display:block;color:var(--red);background:var(--red-bg)}
+
+/* ── Route ── */
+.stop{display:flex;gap:10px;align-items:flex-start;position:relative;padding:6px 0}
+.stop .dot{width:26px;flex:none;display:flex;flex-direction:column;align-items:center;padding-top:9px}
+.dot i{width:11px;height:11px;border-radius:50%;background:var(--surface);border:3px solid var(--primary)}
+.stop.fixed .dot i{background:var(--primary)}
+.dot .tail{width:2px;flex:1;min-height:16px;background:repeating-linear-gradient(180deg,var(--line) 0 4px,transparent 4px 8px);margin-top:3px}
+.stop:last-child .tail{display:none}
+.stop .body{flex:1;position:relative;min-width:0}
+.stopname{width:100%;font:inherit;padding:9px 34px 9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.stopname:focus{outline:none;border-color:var(--primary)}
+.stoptag{font-size:11px;color:var(--ink2);margin-top:3px;padding-left:2px}
+.rm{position:absolute;right:6px;top:7px;border:none;background:none;color:#B7C1BF;font-size:17px;padding:4px;cursor:pointer}
+.addstop{margin:4px 0 0 36px;border:1.5px dashed var(--line);background:none;color:var(--primary);font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:10px;width:calc(100% - 36px)}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(20,40,45,.16);z-index:30;overflow:hidden}
+.sug div{padding:10px 12px;font-size:14px;border-bottom:1px solid var(--bg);display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer}
+.sug div:last-child{border-bottom:none}
+.sug div:active{background:var(--primary-soft)}
+.sug small{color:var(--ink2);font-size:11.5px;flex:none}
+.sug .recent{color:var(--primary);font-weight:600}
+.sug .dim{color:var(--ink2);font-size:12.5px}
+
+.check{margin-top:12px;border-radius:12px;padding:12px 13px;display:none}
+.check.show{display:block}
+.check .head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
+.check .head .pct{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600}
+.check p{font-size:12.5px;margin-top:5px;opacity:.85}
+.check .bars{display:flex;gap:14px;margin-top:9px;font-size:12px}
+.check .bars b{font-family:'IBM Plex Mono',monospace;font-size:15px;display:block}
+.g{background:var(--green-bg);color:var(--green)}
+.y{background:var(--amber-bg);color:var(--amber)}
+.r{background:var(--red-bg);color:var(--red)}
+
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.exp label{font-size:12.5px;color:var(--ink2);display:block;margin-bottom:4px}
+.exp input{width:100%;font:inherit;font-family:'IBM Plex Mono',monospace;padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-align:right}
+.exp textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;resize:vertical;min-height:40px}
+.fuelrate{margin-top:10px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:9px;padding:8px 11px;display:flex;justify-content:space-between}
+.fuelrate b{color:var(--ink);font-family:'IBM Plex Mono',monospace}
+
+/* ── Calendar ── */
+.calhead{display:flex;align-items:center;gap:10px}
+.calhead button{border:none;background:var(--bg);color:var(--primary);font-size:15px;width:28px;height:28px;border-radius:8px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .wd{font-size:10.5px;color:var(--ink2);text-align:center;padding-bottom:2px}
+.cal .d{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer}
+.d.g2{background:var(--green-bg);color:var(--green)}
+.d.y2{background:var(--amber-bg);color:var(--amber)}
+.d.r2{background:var(--red-bg);color:var(--red)}
+.d.o2{background:var(--bg);color:#AEB9B7}
+.d.n2{background:var(--bg);color:var(--ink2)}
+.d.m2{background:#fff;border:1.5px dashed var(--amber);color:var(--amber);animation:pulse 2s infinite}
+.d.f2{background:#fff;color:#D3DAD8;cursor:default}
+.d.sel{outline:2.5px solid var(--primary)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(185,122,22,.25)}50%{box-shadow:0 0 0 4px rgba(185,122,22,0)}}
+.legend{display:flex;gap:11px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--ink2)}
+.legend span{display:flex;align-items:center;gap:4px}
+.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
+.lg.g2{background:var(--green)} .lg.y2{background:var(--amber)} .lg.r2{background:var(--red)} .lg.o2{background:#C9D2D0} .lg.m2{border:1.5px dashed var(--amber)} .lg.n2{background:var(--ink2)}
+
+/* ── Pending / returned ── */
+.prow{border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-bottom:8px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.fillbtn{border:none;background:var(--primary-soft);color:var(--primary);font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:8px;flex:none;cursor:pointer}
+.pfill{display:none;gap:7px;margin-top:9px}
+.prow.open .pfill{display:flex}
+.pfill input{width:100%;min-width:0;font:inherit;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;text-align:right}
+.pfill .psave{border:none;background:var(--primary);color:#fff;font:inherit;font-size:12.5px;font-weight:600;padding:0 14px;border-radius:8px;flex:none;cursor:pointer}
+.retbanner{margin-top:12px;background:var(--red-bg);border:1px solid #EFC4BC;border-radius:12px;padding:11px 13px;font-size:13px;color:var(--red);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.retbanner button{border:none;background:var(--red);color:#fff;font:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px;flex:none;cursor:pointer}
+
+.submitbar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(180deg,transparent,var(--bg) 30%);padding:18px 14px 16px}
+.submitbar .inner{max-width:412px;margin:0 auto;display:flex;gap:10px}
+.btn-main{flex:1;border:none;background:var(--primary);color:#fff;font:inherit;font-size:15.5px;font-weight:700;padding:14px;border-radius:13px;box-shadow:0 6px 18px rgba(14,91,102,.35);cursor:pointer}
+.btn-main:disabled{background:#AEC3C6;box-shadow:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--panel);color:#fff;font-size:13.5px;padding:11px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:50;max-width:88vw;text-align:center}
+.toast.show{opacity:1}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div class="login" id="loginView">
+  <div class="logo">
+    <h1>TTT <span>Travel Log</span></h1>
+    <p>ระบบบันทึกการเดินทาง ทีมขาย TTT Corporation</p>
+  </div>
+  <label>เลือกชื่อของคุณ</label>
+  <select id="loginUser">
+    <option value="U01">โอ</option><option value="U02">บิ๊ก</option>
+    <option value="U03">ป๋อม</option><option value="U04">เปลื้อง</option>
+    <option value="U05">รอดดี้</option><option value="U06">จ่อย</option>
+    <option value="MGR">แอ๊น (ผู้จัดการ)</option>
+  </select>
+  <label>PIN 4 หลัก</label>
+  <input id="loginPin" inputmode="numeric" maxlength="4" placeholder="••••">
+  <button class="b-login" id="loginBtn">เข้าใช้งาน</button>
+  <div class="loginerr" id="loginErr"></div>
+</div>
+
+<!-- ═══════ APP ═══════ -->
+<div class="app hide" id="appView">
+<header>
+  <div class="brand">
+    <h1>TTT <span>Travel Log</span></h1>
+    <div class="userchip" id="logoutChip" title="ออกจากระบบ"><span class="avatar" id="uAvatar"></span><span id="uName"></span> ✕</div>
+  </div>
+  <div class="privnote">🔒 คุณเห็นเฉพาะข้อมูลของตัวเองเท่านั้น</div>
+  <div class="odo">
+    <div class="odo-row">
+      <div class="odo-cell">
+        <div class="odo-label">เลขไมล์เริ่ม <span class="odo-lock" id="startTag"></span></div>
+        <div class="odo-digits"><input id="odoStart" inputmode="numeric" maxlength="7"></div>
+      </div>
+      <div class="odo-arrow">→</div>
+      <div class="odo-cell">
+        <div class="odo-label">เลขไมล์จบ</div>
+        <div class="odo-digits"><input id="odoEnd" inputmode="numeric" placeholder="––––––" maxlength="7"></div>
+      </div>
+    </div>
+    <div class="odo-km"><span>ระยะทางวันนี้ <em id="gapNote" style="font-style:normal;color:#8FA6A0"></em></span><b id="kmToday">— กม.</b></div>
+  </div>
+</header>
+
+<main>
+  <div id="retArea"></div>
+
+  <div class="card">
+    <h2>วันที่เดินทาง</h2>
+    <div class="daterow">
+      <input type="date" id="tripDate">
+      <div class="seg" style="flex:1.4">
+        <button class="on" data-dt="work">วิ่งงาน</button>
+        <button data-dt="office">ออฟฟิศ</button>
+        <button data-dt="off">หยุด</button>
+      </div>
+    </div>
+    <div class="notebar" id="noteBar"></div>
+  </div>
+
+  <div class="card" id="routeCard">
+    <h2>เส้นทางวันนี้ <span style="font-weight:500;font-size:12px;color:var(--ink2)" id="stopCount"></span></h2>
+    <div id="route"></div>
+    <button class="addstop" id="addStop">＋ เพิ่มจุดแวะ</button>
+    <div class="check" id="check">
+      <div class="head"><span id="ckIcon"></span><span id="ckTitle"></span><span class="pct" id="ckPct"></span></div>
+      <div class="bars">
+        <span>ระบบคำนวณ<b id="ckExp">—</b></span>
+        <span>เลขไมล์จริง<b id="ckAct">—</b></span>
+      </div>
+      <p id="ckNote"></p>
+    </div>
+  </div>
+
+  <div class="card" id="expCard">
+    <h2>ค่าใช้จ่ายวันนี้ (บาท) <span style="font-weight:500;font-size:11.5px;color:var(--ink2)">ข้ามได้ · เติมทีหลัง</span></h2>
+    <div class="exp">
+      <div><label>ค่าน้ำมัน (ตามบิล)</label><input inputmode="numeric" id="exFuel" placeholder="0"></div>
+      <div><label>ค่าทางด่วน</label><input inputmode="numeric" id="exToll" placeholder="0"></div>
+      <div><label>ค่าจอดรถ</label><input inputmode="numeric" id="exPark" placeholder="0"></div>
+      <div><label>ค่าโดยสาร/อื่นๆ</label><input inputmode="numeric" id="exOther" placeholder="0"></div>
+    </div>
+    <div style="margin-top:9px"><label style="font-size:12.5px;color:var(--ink2)">หมายเหตุ (ถ้ามี เช่น อ้อมเส้นทาง)</label><textarea id="exNote" class="expnote" rows="1" style="width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px"></textarea></div>
+    <div class="fuelrate"><span>อัตราเดือนนี้ <em style="font-style:normal;font-size:11px;color:var(--primary)">· ผู้จัดการตั้งค่า</em></span><b id="rateShow">—</b></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="calhead"><button id="calPrev">‹</button><span id="calTitle"></span><button id="calNext">›</button></span><span style="font-weight:600;font-size:12px;color:var(--amber)" id="missCount"></span></h2>
+    <div class="cal" id="cal"></div>
+    <div class="legend">
+      <span><i class="lg g2"></i>ผ่าน</span><span><i class="lg y2"></i>เหลือง</span><span><i class="lg r2"></i>แดง</span><span><i class="lg n2"></i>บันทึกแล้ว</span><span><i class="lg o2"></i>หยุด/ออฟฟิศ</span><span><i class="lg m2"></i>ยังไม่กรอก</span>
+    </div>
+  </div>
+
+  <div class="card" id="pendCard">
+    <h2>บิลค้างกรอก <span style="font-weight:600;font-size:12px;color:var(--amber)" id="pendCount"></span></h2>
+    <div id="pend"></div>
+    <p style="font-size:12px;color:var(--ink2)">วันที่วิ่งงาน/เข้าออฟฟิศแต่ยังไม่มีค่าใช้จ่าย — รวบบิลไว้กรอกทีเดียวได้</p>
+  </div>
+</main>
+
+<div class="submitbar"><div class="inner">
+  <button class="btn-main" id="submitBtn" disabled>บันทึกการเดินทาง</button>
+</div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════ CONFIG ═══════════ */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwdgQ54CZp3KUHdPFnjHOgApS-mB5-qowB1fAbtEZJpc4zpOB2mf9tO3bg6ztl95-c4LA/exec';
+const MAPS_KEY = 'AIzaSyDm5MAYc6N4W5PLPjycjNL5-V5DIgvm7Zg'; // Places API (New) — จำกัดโดเมน ant020636.github.io
+const ROAD_FACTOR = 1.32;
+const THM = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+const $ = id => document.getElementById(id);
+const S = { user:null, pin:'', config:null, places:[], trips:[], month:'', calMonth:'' };
+
+/* ═══════════ API ═══════════ */
+async function api(action, payload = {}){
+  const body = JSON.stringify(Object.assign({ action, userId:S.user ? S.user.UserID : payload.userId, pin:S.pin || payload.pin }, payload));
+  const res = await fetch(GAS_URL, { method:'POST', body });
+  return res.json();
+}
+
+/* ═══════════ Helpers ═══════════ */
+function toast(m, ms = 2400){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._x); t._x = setTimeout(() => t.classList.remove('show'), ms); }
+function todayStr(){ const d = new Date(), p = n => String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function thDate(iso){ const [y,m,d] = iso.split('-'); return +d + ' ' + THM[+m-1] + ' ' + (+y + 543 - 2500); }
+function monthOf(iso){ return iso.slice(0,7); }
+function prevMonth(m){ const [y,mm] = m.split('-').map(Number); const d = new Date(y, mm-2, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function nextMonth(m){ const [y,mm] = m.split('-').map(Number); const d = new Date(y, mm, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function hav(a, b){ const R=6371, t=Math.PI/180, dLa=(b.lat-a.lat)*t, dLo=(b.lng-a.lng)*t;
+  const h = Math.sin(dLa/2)**2 + Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h))*ROAD_FACTOR; }
+
+/* ═══════════ LOGIN ═══════════ */
+$('loginBtn').onclick = doLogin;
+$('loginPin').addEventListener('keyup', e => { if (e.key === 'Enter') doLogin(); });
+try{ const saved = JSON.parse(localStorage.getItem('ttt_session') || 'null');
+  if (saved){ $('loginUser').value = saved.u; $('loginPin').value = saved.p; doLogin(true); } }catch(e){}
+
+async function doLogin(silent){
+  const u = $('loginUser').value, p = $('loginPin').value;
+  if (p.length !== 4){ $('loginErr').textContent = 'กรอก PIN 4 หลัก'; return; }
+  $('loginBtn').disabled = true; $('loginBtn').innerHTML = '<span class="spinner"></span> กำลังเข้าสู่ระบบ…'; $('loginErr').textContent = '';
+  try{
+    S.pin = p;
+    const r = await api('getInit', { userId:u, pin:p });
+    if (!r.ok){ throw new Error(r.error === 'AUTH_FAILED' ? 'PIN ไม่ถูกต้อง' : r.error); }
+    S.user = r.user; S.config = r.config; S.places = r.places; S.trips = r.trips;
+    S.month = todayStr().slice(0,7); S.calMonth = S.month;
+    // ดึงเดือนก่อนมาต่อเชนเลขไมล์
+    const pm = await api('getTrips', { month: prevMonth(S.month) });
+    if (pm.ok) S.trips = pm.trips.concat(S.trips);
+    try{ localStorage.setItem('ttt_session', JSON.stringify({ u, p })); }catch(e){}
+    enterApp();
+  }catch(err){
+    if (!silent) $('loginErr').textContent = String(err.message || err);
+    S.user = null;
+  }
+  $('loginBtn').disabled = false; $('loginBtn').textContent = 'เข้าใช้งาน';
+}
+
+$('logoutChip') && ($('logoutChip').onclick = () => {
+  if (!confirm('ออกจากระบบ?')) return;
+  try{ localStorage.removeItem('ttt_session'); }catch(e){}
+  location.reload();
+});
+
+/* ═══════════ APP STATE ═══════════ */
+let F = null; // ฟอร์มปัจจุบัน
+function blankForm(date){ return { date, dayType:'work', stops:[ttt(), null, home()], editing:null }; }
+function ttt(){ return S.places.find(p => /^TTT/i.test(p.name)) || S.places[0]; }
+function home(){ return S.places.find(p => p.source === 'home') || null; }
+
+function enterApp(){
+  $('loginView').classList.add('hide'); $('appView').classList.remove('hide');
+  $('uName').textContent = S.user.NickName + ' · ' + (S.user.Role === 'manager' ? 'Manager' : 'Sale');
+  $('uAvatar').textContent = S.user.NickName.slice(0,2);
+  if (!home()) toast('⚠ ยังไม่ได้ตั้งพิกัดบ้านในระบบ — แจ้งผู้จัดการเพิ่มในแท็บ Users', 4200);
+  loadDay(todayStr());
+  renderCalendar(); renderPending(); renderReturned();
+}
+
+function tripOf(date){ return S.trips.find(t => t.TripDate === date); }
+
+function loadDay(date){
+  const ex = tripOf(date);
+  F = blankForm(date);
+  $('tripDate').value = date;
+  if (ex){
+    F.editing = ex.TripID;
+    F.dayType = ex.DayType || 'work';
+    try{
+      const arr = JSON.parse(ex.StopsJSON || '[]');
+      if (arr.length) F.stops = arr.map(s => S.places.find(p => p.id === String(s.id)) || (s.lat ? { id:s.id, name:s.name || s.id, lat:+s.lat, lng:+s.lng } : null)).filter(Boolean);
+      if (F.stops.length < 2) F.stops = [ttt(), home()].filter(Boolean);
+    }catch(e){}
+    $('odoStart').value = ex.OdoStart || '';
+    $('odoEnd').value = ex.OdoEnd || '';
+    $('exFuel').value = +ex.FuelBill || ''; $('exToll').value = +ex.Toll || '';
+    $('exPark').value = +ex.Parking || ''; $('exOther').value = (+ex.Fare || 0) + (+ex.Other || 0) || '';
+    $('exNote').value = ex.Note || '';
+  } else {
+    $('odoStart').value = prevEndBefore(date) || '';
+    $('odoEnd').value = ''; ['exFuel','exToll','exPark','exOther','exNote'].forEach(i => $(i).value = '');
+  }
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.dt === F.dayType));
+  applyDayType();
+  renderRoute(); updateBars(); updateNoteBar(ex);
+  $('rateShow').textContent = S.config ? ((S.user.FuelDefault === 'D' ? S.config.RateDiesel : S.config.RateBenzine).toFixed(2) + ' บาท/กม.') : '—';
+  $('check').className = 'check';
+}
+
+function prevEndBefore(date){
+  const c = S.trips.filter(t => t.TripDate < date && +t.OdoEnd > 0).sort((a,b) => a.TripDate < b.TripDate ? 1 : -1)[0];
+  return c ? +c.OdoEnd : '';
+}
+
+function updateNoteBar(ex){
+  const nb = $('noteBar'); nb.className = 'notebar'; nb.textContent = '';
+  if (ex && ex.Status === 'returned'){
+    nb.className = 'notebar ret';
+    nb.textContent = '↩ ผู้จัดการส่งกลับ: ' + (ex.ManagerNote || 'กรุณาตรวจสอบ') + ' — แก้แล้วกดบันทึกอีกครั้ง';
+    return;
+  }
+  const diff = (new Date(todayStr()) - new Date(F.date)) / 864e5;
+  if (diff > 3){ nb.className = 'notebar warn'; nb.textContent = '⏱ กรอกย้อนหลัง ' + Math.floor(diff) + ' วัน — รายการนี้จะติดสถานะกรอกล่าช้า'; }
+}
+
+/* ═══════════ Route builder ═══════════ */
+function renderRoute(){
+  const route = $('route'); route.innerHTML = '';
+  F.stops.forEach((s, i) => {
+    const isEdge = (i === 0 || i === F.stops.length - 1);
+    const div = document.createElement('div');
+    div.className = 'stop' + (isEdge ? ' fixed' : '');
+    div.innerHTML = `<div class="dot"><i></i><div class="tail"></div></div>
+     <div class="body">
+      <input class="stopname" placeholder="พิมพ์ชื่อสถานที่…" value="${s ? esc(s.name) : ''}" data-i="${i}" autocomplete="off">
+      ${isEdge ? '' : `<button class="rm" data-rm="${i}">✕</button>`}
+      ${i === 0 ? '<div class="stoptag">จุดเริ่มต้น — TTT หรือ บ้าน ก็ได้</div>' : i === F.stops.length-1 ? '<div class="stoptag">จุดสิ้นสุด</div>' : ''}
+     </div>`;
+    route.appendChild(div);
+  });
+  $('stopCount').textContent = F.stops.filter(Boolean).length + ' จุด';
+  route.querySelectorAll('.stopname').forEach(inp => {
+    inp.addEventListener('input', () => showSug(inp));
+    inp.addEventListener('focus', () => { inp.select(); showSug(inp); });
+    inp.addEventListener('blur', () => setTimeout(closeSug, 200));
+  });
+  route.querySelectorAll('.rm').forEach(b => b.onclick = () => { F.stops.splice(+b.dataset.rm, 1); renderRoute(); updateBars(); });
+}
+function esc(s){ return String(s).replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+
+let sugEl = null, geoTimer = null;
+function closeSug(){ if (sugEl){ sugEl.remove(); sugEl = null; } }
+function showSug(inp){
+  closeSug();
+  const raw = inp.value.trim();
+  // ── วางลิงก์แชร์จาก Google Maps ──
+  if (/^https?:\/\//.test(raw) && /(goo\.gl|maps\.app|google\.[a-z.]+\/maps)/.test(raw)){
+    sugEl = document.createElement('div'); sugEl.className = 'sug';
+    const d = document.createElement('div');
+    d.innerHTML = '<span class="dim">🔗 กำลังอ่านลิงก์ Google Maps…</span>';
+    sugEl.appendChild(d); inp.parentElement.appendChild(sugEl);
+    api('resolveMapLink', { url:raw }).then(async r => {
+      if (!r.ok){ d.innerHTML = '<span class="dim">อ่านลิงก์ไม่สำเร็จ — ลองกดแชร์จากหน้าสถานที่ในแอพ Google Maps อีกครั้ง</span>'; return; }
+      const a = await api('addPlace', { place:{ name:r.name, lat:r.lat, lng:r.lng, source:'gmaps-link' } });
+      if (a.ok){ S.places.unshift(a.place); pick(inp, a.place); toast('✓ เพิ่ม “' + r.name + '” จาก Google Maps แล้ว'); }
+    });
+    return;
+  }
+  const q = raw.toLowerCase();
+  let list;
+  if (q) list = S.places.filter(p => p.name.toLowerCase().includes(q));
+  else list = [...S.places.filter(p => /^TTT/i.test(p.name) || p.source === 'home'), ...S.places.filter(p => !/^TTT/i.test(p.name) && p.source !== 'home')].slice(0, 6);
+  list = list.slice(0, 5);
+  sugEl = document.createElement('div'); sugEl.className = 'sug';
+  list.forEach(p => {
+    const d = document.createElement('div');
+    const tag = (/^TTT/i.test(p.name) || p.source === 'home') ? 'ประจำ' : (p.useCount > 2 ? 'ไปบ่อย' : 'เคยไป');
+    d.innerHTML = `<span>${esc(p.name)}</span><small class="recent">${tag}</small>`;
+    d.onmousedown = e => { e.preventDefault(); pick(inp, p); };
+    sugEl.appendChild(d);
+  });
+  if (q.length >= 2){
+    const g = document.createElement('div');
+    g.innerHTML = `<span class="dim">🔍 กำลังค้นหา “${esc(inp.value.trim())}” ${MAPS_KEY ? 'ใน Google Maps' : 'บนแผนที่'}…</span>`;
+    sugEl.appendChild(g);
+    clearTimeout(geoTimer);
+    geoTimer = setTimeout(() => geoSearch(inp, inp.value.trim(), g), 500);
+  }
+  if (sugEl.children.length) inp.parentElement.appendChild(sugEl); else closeSug();
+}
+
+async function geoSearch(inp, q, holder){
+  if (MAPS_KEY) return gmapSearch(inp, q, holder);
+  return osmSearch(inp, q, holder);
+}
+
+/* Google Places (Text Search New) — ค้นเจอเหมือน Google Maps */
+async function gmapSearch(inp, q, holder){
+  try{
+    const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'X-Goog-Api-Key':MAPS_KEY,
+        'X-Goog-FieldMask':'places.id,places.displayName,places.formattedAddress,places.location' },
+      body: JSON.stringify({ textQuery:q, languageCode:'th', regionCode:'TH',
+        locationBias:{ circle:{ center:{ latitude:13.8, longitude:100.6 }, radius:50000 } } })
+    });
+    const data = await res.json();
+    if (!sugEl || !holder.isConnected) return;
+    holder.remove();
+    const found = (data.places || []).slice(0, 4);
+    if (!found.length){ noResultRow(); return; }
+    found.forEach(g => {
+      const name = g.displayName.text;
+      const addr = shortAddr(g.formattedAddress);
+      const d = document.createElement('div');
+      d.innerHTML = `<span>📍 ${esc(name)}<small style="display:block;color:var(--ink2);font-size:11px">${esc(addr)}</small></span><small>Google Maps</small>`;
+      d.onmousedown = async e => {
+        e.preventDefault();
+        const r = await api('addPlace', { place:{ id:g.id, name, lat:g.location.latitude, lng:g.location.longitude, source:'google' } });
+        if (r.ok){ S.places.unshift(r.place); pick(inp, r.place); toast('เพิ่ม “' + name + '” ในระบบแล้ว'); }
+      };
+      sugEl.appendChild(d);
+    });
+  }catch(e){ if (holder.isConnected) holder.innerHTML = '<span class="dim">ค้นหาไม่สำเร็จ — เช็คอินเทอร์เน็ต</span>'; }
+}
+
+function shortAddr(a){
+  if (!a) return '';
+  const parts = String(a).replace(/ประเทศไทย/,'').split(/[, ]+/).filter(x => x && !/^\d{5}$/.test(x));
+  return parts.slice(-3).join(' ');
+}
+function noResultRow(){
+  const d = document.createElement('div');
+  d.innerHTML = '<span class="dim">ไม่พบ — เปิดแอพ <b>Google Maps</b> ค้นหาที่นั่น → กด <b>แชร์</b> → <b>คัดลอกลิงก์</b> → มาวางในช่องนี้ได้เลย</span>';
+  sugEl.appendChild(d);
+}
+
+/* OpenStreetMap — fallback ระหว่างยังไม่มี key */
+async function osmSearch(inp, q, holder){
+  try{
+    const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=3&countrycodes=th&accept-language=th&q=' + encodeURIComponent(q));
+    const data = await res.json();
+    if (!sugEl || !holder.isConnected) return;
+    holder.remove();
+    if (!data.length){ noResultRow(); return; }
+    data.forEach(g => {
+      const name = g.display_name.split(',').slice(0, 2).join(',').trim();
+      const d = document.createElement('div');
+      d.innerHTML = `<span>📍 ${esc(name)}</span><small>แผนที่</small>`;
+      d.onmousedown = async e => {
+        e.preventDefault();
+        const r = await api('addPlace', { place:{ name, lat:+g.lat, lng:+g.lon, source:'osm' } });
+        if (r.ok){ S.places.unshift(r.place); pick(inp, r.place); toast('เพิ่ม “' + name + '” ในระบบแล้ว'); }
+      };
+      sugEl.appendChild(d);
+    });
+  }catch(e){ /* เงียบ */ }
+}
+
+function pick(inp, p){ F.stops[+inp.dataset.i] = p; closeSug(); renderRoute(); updateBars(); }
+
+$('addStop').onclick = () => { F.stops.splice(F.stops.length - 1, 0, null); renderRoute(); };
+
+/* ═══════════ Odo + preview ═══════════ */
+['odoStart','odoEnd'].forEach(id => $(id).addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, ''); updateBars();
+}));
+
+function expectedPreview(){
+  const f = F.stops.filter(s => s && s.lat && s.lng);
+  if (f.length < 2) return 0;
+  let t = 0; for (let i = 0; i < f.length - 1; i++) t += hav(f[i], f[i+1]);
+  return Math.round(t);
+}
+
+function updateBars(){
+  const startV = +($('odoStart').value || 0), endV = +($('odoEnd').value || 0);
+  const prevEnd = prevEndBefore(F.date);
+  const gap = prevEnd ? startV - prevEnd : 0;
+  const tag = $('startTag'), gn = $('gapNote');
+  if (prevEnd && startV && gap < 0){ tag.textContent = '⚠ น้อยกว่าครั้งก่อน (' + (+prevEnd).toLocaleString() + ')'; tag.style.color = '#F0907F'; gn.textContent = ''; }
+  else if (prevEnd && gap > 0){ tag.textContent = '🔗 ครั้งก่อนจบ ' + (+prevEnd).toLocaleString(); tag.style.color = ''; gn.textContent = '· ส่วนตัว +' + gap.toLocaleString() + ' กม.'; }
+  else if (prevEnd){ tag.textContent = '🔗 ต่อจากครั้งก่อน'; tag.style.color = ''; gn.textContent = ''; }
+  else { tag.textContent = 'ครั้งแรก — กรอกเลขหน้าปัดจริง'; tag.style.color = ''; gn.textContent = ''; }
+  const act = endV > startV ? endV - startV : 0;
+  $('kmToday').textContent = act ? act.toLocaleString() + ' กม.' : '— กม.';
+  const filled = F.stops.filter(Boolean);
+  const ok = F.dayType !== 'work' || (!F.stops.includes(null) && filled.length >= 2 && startV > 0 && act > 0 && gap >= 0);
+  $('submitBtn').disabled = !ok || $('submitBtn')._busy;
+}
+
+function applyDayType(){
+  $('routeCard').style.display = F.dayType === 'work' ? '' : 'none';
+  $('expCard').style.display = F.dayType === 'off' ? 'none' : '';
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); F.dayType = b.dataset.dt; applyDayType(); updateBars();
+});
+$('tripDate').addEventListener('change', e => loadDay(e.target.value));
+
+/* ═══════════ Submit ═══════════ */
+$('submitBtn').onclick = async () => {
+  const btn = $('submitBtn'); btn._busy = true; btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> กำลังบันทึก…';
+  const otherV = +($('exOther').value || 0);
+  const trip = {
+    TripDate: F.date, DayType: F.dayType,
+    RouteText: F.dayType === 'work' ? F.stops.filter(Boolean).map(s => s.name).join(' - ') : (F.dayType === 'office' ? 'ออฟฟิศ' : 'วันหยุด'),
+    StopsJSON: F.dayType === 'work' ? JSON.stringify(F.stops.filter(Boolean).map(s => ({ id:s.id, name:s.name, lat:s.lat, lng:s.lng }))) : '',
+    OdoStart: F.dayType === 'work' ? +$('odoStart').value : '',
+    OdoEnd: F.dayType === 'work' ? +$('odoEnd').value : '',
+    FuelType: S.user.FuelDefault,
+    FuelBill: +($('exFuel').value || 0), Toll: +($('exToll').value || 0),
+    Parking: +($('exPark').value || 0), Fare: 0, Other: otherV,
+    Note: $('exNote').value.trim()
+  };
+  try{
+    const r = await api('saveTrip', { trip });
+    if (!r.ok){
+      const msgs = { ODO_BACKWARD:'เลขไมล์เริ่มน้อยกว่าครั้งก่อน (' + (r.prevEnd || '') + ') — ตรวจสอบอีกครั้ง',
+                     BAD_ODO:'เลขไมล์ไม่ถูกต้อง', MONTH_LOCKED:'เดือนนี้ปิดงวดแล้ว แก้ไขไม่ได้',
+                     AUTH_FAILED:'เซสชันหมดอายุ — เข้าสู่ระบบใหม่' };
+      toast('❌ ' + (msgs[r.error] || r.error), 3600);
+    } else {
+      const i = S.trips.findIndex(t => t.TripDate === r.trip.TripDate && t.UserID === r.trip.UserID);
+      if (i >= 0) S.trips[i] = r.trip; else S.trips.push(r.trip);
+      showFlag(r.trip);
+      renderCalendar(); renderPending(); renderReturned();
+      toast('✓ บันทึก ' + thDate(r.trip.TripDate) + ' แล้ว');
+    }
+  }catch(err){ toast('❌ เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 3200); }
+  btn._busy = false; btn.textContent = 'บันทึกการเดินทาง'; updateBars();
+};
+
+function showFlag(t){
+  const ck = $('check');
+  if (t.DayType !== 'work' || !t.Flag){ ck.className = 'check'; return; }
+  const map = { GREEN:['g','🟢','ระยะทางสอดคล้อง','ผ่านอัตโนมัติ ไม่ต้องรอตรวจ'],
+                YELLOW:['y','🟡','คลาดเคลื่อน 10–15%','อยู่ในเกณฑ์ แต่ติดธงเหลืองให้ผู้จัดการเห็น'],
+                RED:['r','🔴','เกินเกณฑ์ ±15%','รายการนี้จะถูกส่งให้ผู้จัดการตรวจ — ใส่หมายเหตุช่วยให้ผ่านเร็วขึ้น'] };
+  const [cls, icon, title, note] = map[t.Flag];
+  ck.className = 'check show ' + cls;
+  $('ckIcon').textContent = icon; $('ckTitle').textContent = title;
+  $('ckPct').textContent = '±' + t.DeviationPct + '%';
+  $('ckExp').textContent = '~' + (+t.ExpectedKm).toLocaleString() + ' กม.';
+  $('ckAct').textContent = (+t.ActualKm).toLocaleString() + ' กม.';
+  $('ckNote').textContent = note;
+}
+
+/* ═══════════ Calendar ═══════════ */
+$('calPrev').onclick = () => { S.calMonth = prevMonth(S.calMonth); ensureMonth(S.calMonth).then(renderCalendar); };
+$('calNext').onclick = () => { S.calMonth = nextMonth(S.calMonth); ensureMonth(S.calMonth).then(renderCalendar); };
+async function ensureMonth(m){
+  if (S.trips.some(t => monthOf(t.TripDate) === m)) return;
+  const r = await api('getTrips', { month:m });
+  if (r.ok) S.trips = S.trips.concat(r.trips.filter(t => !S.trips.some(x => x.TripDate === t.TripDate)));
+}
+
+function renderCalendar(){
+  const m = S.calMonth, [y, mm] = m.split('-').map(Number);
+  $('calTitle').textContent = THM[mm-1] + ' ' + (y + 543 - 2500);
+  const cal = $('cal'); cal.innerHTML = '';
+  ['อา','จ','อ','พ','พฤ','ศ','ส'].forEach(w => { const e = document.createElement('div'); e.className = 'wd'; e.textContent = w; cal.appendChild(e); });
+  const first = new Date(y, mm-1, 1).getDay();
+  const dim = new Date(y, mm, 0).getDate();
+  for (let i = 0; i < first; i++) cal.appendChild(document.createElement('div'));
+  const today = todayStr();
+  let missing = 0;
+  for (let d = 1; d <= dim; d++){
+    const iso = m + '-' + String(d).padStart(2,'0');
+    const t = S.trips.find(x => x.TripDate === iso);
+    const e = document.createElement('div');
+    let cls;
+    if (iso > today) cls = 'f2';
+    else if (!t){ cls = 'm2'; missing++; }
+    else if (t.DayType !== 'work') cls = 'o2';
+    else if (t.Flag === 'RED') cls = 'r2';
+    else if (t.Flag === 'YELLOW') cls = 'y2';
+    else if (t.Flag === 'GREEN') cls = 'g2';
+    else cls = 'n2';
+    e.className = 'd ' + cls + (F && F.date === iso ? ' sel' : '');
+    e.textContent = d;
+    if (iso <= today) e.onclick = () => { loadDay(iso); window.scrollTo({ top:0, behavior:'smooth' }); };
+    cal.appendChild(e);
+  }
+  $('missCount').textContent = missing ? 'ขาด ' + missing + ' วัน' : '✓ ครบ';
+}
+
+/* ═══════════ Pending bills ═══════════ */
+function renderPending(){
+  const list = S.trips.filter(t => t.DayType !== 'off' && monthOf(t.TripDate) === S.month &&
+    !(+t.FuelBill || +t.Toll || +t.Parking || +t.Fare || +t.Other)).sort((a,b) => a.TripDate < b.TripDate ? -1 : 1);
+  $('pendCard').style.display = list.length ? '' : 'none';
+  $('pendCount').textContent = list.length + ' วัน';
+  const holder = $('pend'); holder.innerHTML = '';
+  list.slice(0, 8).forEach(t => {
+    const row = document.createElement('div'); row.className = 'prow';
+    row.innerHTML = `<div class="phead"><span><b>${thDate(t.TripDate)}</b> · ${esc(t.RouteText || '')} ${t.ActualKm ? '· ' + t.ActualKm + ' กม.' : ''}</span><button class="fillbtn">＋ ใส่บิล</button></div>
+      <div class="pfill"><input inputmode="numeric" placeholder="น้ำมัน"><input inputmode="numeric" placeholder="ทางด่วน"><input inputmode="numeric" placeholder="จอดรถ"><button class="psave">บันทึก</button></div>`;
+    row.querySelector('.fillbtn').onclick = () => row.classList.toggle('open');
+    row.querySelector('.psave').onclick = async () => {
+      const [f, tl, pk] = [...row.querySelectorAll('.pfill input')].map(i => +i.value || 0);
+      const r = await api('saveExpense', { tripId:t.TripID, expense:{ FuelBill:f, Toll:tl, Parking:pk } });
+      if (r.ok){ t.FuelBill = f; t.Toll = tl; t.Parking = pk; renderPending(); toast('✓ บันทึกบิล ' + thDate(t.TripDate)); }
+      else toast('❌ ' + r.error);
+    };
+    holder.appendChild(row);
+  });
+}
+
+/* ═══════════ Returned ═══════════ */
+function renderReturned(){
+  const list = S.trips.filter(t => t.Status === 'returned');
+  const area = $('retArea'); area.innerHTML = '';
+  list.forEach(t => {
+    const b = document.createElement('div'); b.className = 'retbanner';
+    b.innerHTML = `<span>↩ <b>${thDate(t.TripDate)}</b> ถูกส่งกลับ: ${esc(t.ManagerNote || '')}</span><button>แก้ไข</button>`;
+    b.querySelector('button').onclick = () => { loadDay(t.TripDate); window.scrollTo({ top:0, behavior:'smooth' }); };
+    area.appendChild(b);
+  });
+}
+</script>
+</body>
+</html>
